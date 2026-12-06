@@ -4,12 +4,15 @@
 //   TEACHER_PASSWORD  — ұстаздың құпиясөзі (міндетті)
 //   TEACHER_LOGIN     — ұстаздың логині (әдепкі: ustaz)
 //   ANTHROPIC_API_KEY — ЖИ кілті (автормен сұхбат пен эссе сарапшысы үшін)
+//   REGISTRATION      — off деп жазсаңыз, оқушылардың өздігінен тіркелуі жабылады
 //   SESSION_SECRET    — қалауыңызша кез келген ұзын сөз (міндетті емес)
 import { scryptSync, randomBytes, createHmac, timingSafeEqual } from 'node:crypto';
 
 const env = (k) => (globalThis.Netlify?.env?.get?.(k)) ?? process.env[k];
 const CHAT_MODEL = () => env('CHAT_MODEL') || 'claude-haiku-5-5';
 const ESSAY_MODEL = () => env('ESSAY_MODEL') || 'claude-sonnet-5-5';
+// ЖИ әдепкіде өшірулі (Netlify кредитін үнемдеу үшін). Қосу үшін Netlify-де AI_ENABLED = 1 кілтін қосыңыз.
+const aiOn = () => env('AI_ENABLED') === '1';
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const cut = (s, n) => String(s ?? '').slice(0, n);
 
@@ -60,7 +63,7 @@ async function makeStudent({ name, cls, login, password }) {
 
 // ---- ЖИ ----
 async function ask(b) {
-  const key = env('ANTHROPIC_API_KEY'); if (!key) return json({ error: 'no_key' }, 503);
+  const key = aiOn() && env('ANTHROPIC_API_KEY'); if (!key) return json({ error: 'no_key' }, 503);
   let payload;
   if (b.kind === 'chat') {
     const msgs = (Array.isArray(b.messages) ? b.messages : []).slice(-9).filter(m => m && (m.role === 'user' || m.role === 'assistant') && m.content).map(m => ({ role: m.role, content: cut(m.content, 1500) }));
@@ -89,7 +92,7 @@ export default async (req) => {
   const me = verify(tok);
   const teacherOn = !!env('TEACHER_PASSWORD');
   try {
-    if (path === 'status') return json({ ok: true, ai: !!env('ANTHROPIC_API_KEY'), teacher: teacherOn });
+    if (path === 'status') return json({ ok: true, ai: !!(aiOn() && env('ANTHROPIC_API_KEY')), teacher: teacherOn });
 
     if (path === 'login' && m === 'POST') {
       const login = cleanLogin(b.login), pw = String(b.password || '');
@@ -100,8 +103,19 @@ export default async (req) => {
         }
         return json({ error: 'wrong' }, 401);
       }
-      const u = login && await getJ('users/' + login);
+      const sl = cleanLogin(translit(b.login)); const u = sl && await getJ('users/' + sl);
       if (!u || !sameStr(hashPw(pw, u.salt), u.hash)) return json({ error: 'wrong' }, 401);
+      return json({ token: sign({ r: 'student', l: u.login, n: u.name, c: u.cls }), role: 'student', login: u.login, name: u.name, cls: u.cls });
+    }
+
+    if (path === 'register' && m === 'POST') {
+      if ((env('REGISTRATION') || '').toLowerCase() === 'off') return json({ error: 'reg_off' }, 403);
+      const name = cut(b.name, 60).trim(), cls = cut(b.cls, 20).trim(), login = cleanLogin(translit(b.login)), pw = String(b.password || '');
+      if (name.split(/\s+/).length < 2) return json({ error: 'name' }, 400);
+      if (login.length < 3) return json({ error: 'login_short' }, 400);
+      if (pw.length < 4) return json({ error: 'pw_short' }, 400);
+      if (login === cleanLogin(env('TEACHER_LOGIN') || 'ustaz')) return json({ error: 'taken' }, 409);
+      let u; try { u = await makeStudent({ name, cls, login, password: pw }); } catch (e) { return json({ error: e.message === 'taken' ? 'taken' : 'bad' }, e.message === 'taken' ? 409 : 400); }
       return json({ token: sign({ r: 'student', l: u.login, n: u.name, c: u.cls }), role: 'student', login: u.login, name: u.name, cls: u.cls });
     }
 
