@@ -29,6 +29,9 @@ input,textarea{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;bo
 .view{display:none}.view.on{display:block;animation:fade .35s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.lmcard .lmhead{display:flex;gap:12px;align-items:center}.lmmed{width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:700;color:#f3dc8b;background:radial-gradient(circle at 35% 30%,#00936b,#00573f);border:3px solid #d4af37;box-shadow:0 0 0 3px #f4ecd4,0 0 0 5px #d4af37}
+.lmcard .lmhead b{display:block;font-size:19px}.lmcard .lmhead small{color:var(--mut)}.lmcap{margin:10px 0;padding:10px 12px;background:#fffdf6;border-left:4px solid #d4af37;border-radius:8px;font-size:17px}
+.lmph{margin:0 0 10px;border:3px solid #d4af37;border-radius:12px;overflow:hidden;background:#f4ecd4}.lmph img,.lmph svg{display:block;width:100%;height:190px;object-fit:cover}.lmph figcaption{font-size:13px;padding:5px 10px;color:var(--mut);background:#fffdf6}
 </style>
 </head>
 <body>
@@ -81,11 +84,11 @@ nav a.on{background:var(--em2);color:#fff}
  <svg viewBox="0 0 120 50" width="120" height="50" style="display:block;margin:0 auto" aria-hidden="true"><g transform="translate(60 40) scale(1.1)" fill="none" stroke="#d4af37" stroke-width="2.4" stroke-linecap="round"><path d="M0 0C0-16 12-28 26-23C38-18 37-2 26-3C18-4 18-13 24-13C28-13 29-9 26-8"/><path d="M0 0C0-16 12-28 26-23C38-18 37-2 26-3C18-4 18-13 24-13C28-13 29-9 26-8" transform="scale(-1,1)"/></g></svg>
  <h2>Әдеби әлемге кіру</h2>
  <p class="lsub">Сөз өнерінің сырлы әлеміне қош келдің!</p>
- <div class="ltabs" role="tablist"><button class="ltab on" data-r="student" type="button">Оқушы</button><button class="ltab" data-r="teacher" type="button">Мұғалім</button></div>
- <form id="lform"><label for="lLogin">Логин</label><input id="lLogin" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+ <div class="ltabs" role="tablist"><button class="ltab on" data-r="student" type="button">Оқушы</button><button class="ltab" data-r="register" type="button">Тіркелу</button><button class="ltab" data-r="teacher" type="button">Мұғалім</button></div>
+ <form id="lform"><div id="lReg" hidden><label for="lName">Аты-жөнің</label><input id="lName" autocomplete="name" placeholder="Мысалы: Серікқызы Аружан"><label for="lCls">Сыныбың</label><input id="lCls" placeholder="Мысалы: 9 А"></div><label for="lLogin">Логин</label><input id="lLogin" autocomplete="username" autocapitalize="none" spellcheck="false" required>
   <label for="lPass">Құпиясөз</label><input id="lPass" type="password" autocomplete="current-password" required>
   <p class="lerr" id="lErr" role="alert"></p><button class="btn gold" style="width:100%" id="lBtn">Кіру</button></form>
- <p class="muted" id="lNote" style="text-align:center;font-size:15px;margin:12px 0 0">Логин мен құпиясөзді мұғалімің береді.</p>
+ <p class="muted" id="lNote" style="text-align:center;font-size:15px;margin:12px 0 0">Аккаунтың болмаса, «Тіркелу» батырмасын бас.</p>
  <button class="lguest" id="lGuest" type="button">Қонақ ретінде қарау (нәтиже сақталмайды)</button>
 </div></div>
 
@@ -176,9 +179,9 @@ nav a.on{background:var(--em2);color:#fff}
     <div id="tCreds"></div>
    </div>
    <h3 style="margin-top:16px;font-size:20px">Ұсыныстар <span class="muted" id="tSugN" style="font-size:16px"></span></h3>
-   <div id="tSug"><p class="muted">Жүктелуде…</p></div>
+   <div class="prow" style="margin:0 0 8px"><button class="btn" id="tSugX" type="button">⬇ Ұсыныстарды Excel файлына жүктеу</button></div><div id="tSug"><p class="muted">Жүктелуде…</p></div>
    <h3 style="margin-top:16px;font-size:20px">Оқушылардың нәтижелері <span class="muted" id="tResN" style="font-size:16px"></span></h3>
-   <div class="scroll"><table class="ttab stack" id="tRes"></table></div>
+   <div class="prow" style="margin:0 0 8px"><button class="btn" id="tResX" type="button">⬇ Нәтижелерді Excel файлына жүктеу</button></div><div class="scroll"><table class="ttab stack" id="tRes"></table></div>
   </div>
  </div>
 </section>
@@ -370,6 +373,7 @@ kbd{background:var(--card);border:1px solid var(--line);border-radius:5px;paddin
 .msg{max-width:82%;padding:10px 14px;border-radius:16px;white-space:pre-wrap}
 .msg.me{align-self:flex-end;background:var(--em);color:#fff;border-bottom-right-radius:4px}
 .msg.au{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msgs>.msg{flex:none;display:block;min-height:0;cursor:default;gap:0;line-height:1.5}.msg.au small{display:block}
 .chatform{display:flex;gap:8px;margin-top:10px}.chatform input{flex:1}
 .avatar{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .avatar .ph{width:54px;height:54px;border-radius:50%;background:var(--em);display:grid;place-items:center;color:var(--gold2);font:800 22px Montserrat,sans-serif;border:3px solid var(--gold)}
@@ -1307,8 +1311,26 @@ function initMap(){const cv=$('#mcv'),ctx=cv.getContext('2d'),box=$('#map3');let
  cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);pinch0=0});
  cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.6,Math.min(2.6,zoom*(e.deltaY>0?.9:1.1)))},{passive:false});
  function markList(){$$('#lmlist button').forEach(b=>b.classList.toggle('on',+b.dataset.i===sel))}
- function selectLM(i){sel=i;setSpin(false);const L=LM[i],au=AUTHORS.find(q=>q.id===L.a);markList();
-  $('#regInfo').innerHTML=`<h3>${esc(L.name)}</h3><p class="muted" style="margin:-4px 0 8px">${esc(L.place)}</p><div class="person"><b>${esc(au?au.name:'')}</b><p style="margin:6px 0 0">${esc(L.d)}</p><button class="btn gold" style="margin-top:10px" data-a="${esc(L.a)}">Өмірбаянын ашу</button></div>`;
+ const LMX={"abai": {"b": "Шыңғыстау баурайында туған", "s": "Семейдегі Ахмет Риза медресесінде оқыған", "w": ["kk:Ахмет Риза медресесі", "ru:Медресе Ахмет-Ризы", "ru:Семей"]}, "altynsarin": {"b": "Қостанай өңірінде туған", "s": "Орынбордағы қазақ балаларына арналған мектепте оқыған", "w": ["ru:Оренбург"]}, "baitursynuly": {"b": "Торғай өңіріндегі Сарытүбекте туған", "s": "Торғайдағы орыс-қазақ училищесінде оқыған", "w": ["ru:Тургай (Казахстан)", "ru:Тургай"]}, "aimauytov": {"b": "Баянауыл өңірінде туған", "s": "Семейдегі мұғалімдер семинариясында оқыған", "w": ["ru:Семипалатинская учительская семинария", "ru:Семей"]}, "momyshuly": {"b": "Жамбыл облысындағы Көлбастауда туған", "s": "1941 жылы Алматыда жасақталған Панфилов дивизиясында соғысқан", "w": ["ru:Парк имени 28 гвардейцев-панфиловцев", "ru:Алма-Ата"]}, "esenberlin": {"b": "Атбасарда туған", "s": "Алматыдағы Қазақ тау-кен институтында оқыған", "w": ["ru:Казахский национальный исследовательский технический университет имени К. И. Сатпаева", "ru:Satbayev University", "ru:Алма-Ата"]}, "dulatuly": {"b": "Торғай өңірінде туған", "s": "Торғайдағы орыс-қазақ училищесінде оқыған", "w": ["ru:Тургай (Казахстан)", "ru:Тургай"]}, "murtaza": {"b": "Жамбыл облысының Жуалы өңірінде туған", "s": "Мәскеу мемлекеттік университетінде оқыған", "w": ["ru:Главное здание МГУ", "ru:Московский государственный университет имени М. В. Ломоносова"]}, "makataev": {"b": "Алматы облысындағы Қарасаз ауылында туған", "s": "Туған ауылы Қарасазда ақынның әдеби-мемориалдық мұражайы бар", "w": ["ru:Хан-Тенгри"]}, "toraigyrov": {"b": "Баянауыл өңіріндегі Қызылтауда туған", "s": "Троицкідегі медреседе оқыған", "w": ["ru:Троицк (Челябинская область)"]}};
+const LMPH={};
+async function lmPhoto(id){if(id in LMPH)return LMPH[id];LMPH[id]=null;if(!/^https?:/.test(location.protocol))return null;
+ for(const w of (LMX[id]||{}).w||[]){const lang=w.slice(0,2),title=w.slice(3);
+  try{const r=await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=640&titles=`+encodeURIComponent(title));const d=await r.json();
+   const pg=Object.values((d.query||{}).pages||{})[0];if(pg&&pg.thumbnail&&pg.thumbnail.source){return LMPH[id]={src:pg.thumbnail.source,title:pg.title}}}catch(e){}}
+ return null}
+function lmArt(t){const c='#0b6b4f',g='#d4af37',bg='#f4ecd4';const base=`<rect width="320" height="170" fill="${bg}"/><rect y="140" width="320" height="30" fill="#e6d7a8"/>`;
+ const win=xs=>xs.map(x=>`<rect x="${x}" y="86" width="20" height="26" fill="${bg}"/>`).join('');
+ const m={medrese:`<rect x="70" y="70" width="180" height="72" fill="${c}"/><path d="M120 70a40 40 0 0 1 80 0z" fill="${g}"/><rect x="40" y="40" width="16" height="102" fill="${c}"/><path d="M40 40l8-18 8 18z" fill="${g}"/><rect x="264" y="40" width="16" height="102" fill="${c}"/><path d="M264 40l8-18 8 18z" fill="${g}"/><path d="M145 142v-34a15 15 0 0 1 30 0v34z" fill="${bg}"/>`,
+ school:`<path d="M60 70L160 30 260 70z" fill="${g}"/><rect x="70" y="70" width="180" height="72" fill="${c}"/>${win([90,130,170,210])}`,
+ bell:`<path d="M60 70L160 30 260 70z" fill="${g}"/><rect x="70" y="70" width="180" height="72" fill="${c}"/>${win([90,210])}<path d="M150 112v-14a10 10 0 0 1 20 0v14z" fill="${g}"/>`,
+ univ:`<path d="M50 62L160 26 270 62z" fill="${g}"/><rect x="60" y="62" width="200" height="80" fill="${c}"/>${[78,112,146,180,214].map(x=>`<rect x="${x}" y="68" width="12" height="74" fill="${bg}" opacity=".85"/>`).join('')}`,
+ monument:`<rect x="146" y="30" width="28" height="112" fill="${c}"/><path d="M146 30l14-16 14 16z" fill="${g}"/><rect x="120" y="128" width="80" height="14" fill="${g}"/>`,
+ mountain:`<path d="M20 142L120 40 170 92 210 60 300 142z" fill="${c}"/><path d="M120 40l-18 18h36zM210 60l-12 12h24z" fill="#fff"/>`};
+ return `<svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Нысанның суреті">${base}${m[t]||m.school}</svg>`}
+function selectLM(i){sel=i;setSpin(false);const L=LM[i],au=AUTHORS.find(q=>q.id===L.a);markList();
+  const X=LMX[L.a]||{};const cap=au?`${au.name} ${X.b||''}. ${X.s||''}.`:'';
+  $('#regInfo').innerHTML=`<div class="lmcard"><div class="lmhead"><span class="lmmed">${esc(au?au.name[0]:'')}</span><div><b>${esc(au?au.name:'')}</b><small>${esc(au?au.years:'')}</small></div></div><p class="lmcap">${esc(cap)}</p><figure class="lmph" id="lmPh">${lmArt(L.t)}<figcaption>${esc(L.name)} · ${esc(L.place)}</figcaption></figure><h3>${esc(L.name)}</h3><p style="margin:4px 0 0">${esc(L.d)}</p><button class="btn gold" style="margin-top:10px" data-a="${esc(L.a)}">Өмірбаянын ашу</button></div>`;
+  lmPhoto(L.a).then(ph=>{const f=$('#lmPh');if(!ph||!f||sel!==i)return;const im=new Image();im.alt=ph.title;im.onload=()=>{if(sel!==i)return;f.innerHTML='';f.appendChild(im);const fc=document.createElement('figcaption');fc.textContent='Фото: '+ph.title+' (Уикипедия)';f.appendChild(fc)};im.src=ph.src});
   const w=LMW[i];yaw=-Math.atan2(w.X,w.Z)+Math.PI;}
  $('#lmlist').innerHTML=LM.map((L,i)=>{const au=AUTHORS.find(q=>q.id===L.a);return `<button data-i="${i}">${esc(au?au.name.split(' ')[0]:'')} · ${esc(L.place.replace(/ \(.*\)/,''))}</button>`}).join('');
  $('#lmlist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)selectLM(+b.dataset.i)});
@@ -1329,13 +1351,113 @@ async function siteAI(body){if(!ME){throw {code:'login'}}const r=await fetch('/a
 const b64=blob=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=no;f.readAsDataURL(blob)});
 const STOPW=new Set(['сіз','сен','сізді','сізге','сіздің','сенің','қалай','қандай','неге','кім','қашан','қай','және','деген','туралы','еді','болды','бар','ғой','айтып','айтыңыз','беріңіз','маған','бізге']);
 function stems(s){return (s.toLowerCase().match(/[а-яәғқңөұүһіё]+/g)||[]).filter(w=>w.length>2&&!STOPW.has(w)).map(w=>w.slice(0,5))}
-const TOPICS=[[/туд|туған|дүние|бесік|қай жер/,['туды','туған','дүниеге']],[/оқы|білім|мектеп|медресе|ұстаз|университет/,['оқы','мектеп','медресе','бітір','семинар','университет','институт']],[/шығарм|жаз|кітап|өлең|роман|поэма|әңгіме|жинақ/,['шығарм','жазды','роман','өлең','поэма','жинақ','кітап','әңгіме']],[/қайтыс|өлі|қаза|атыл|соңы/,['қайтыс','атылд','дүниеден']],[/әке|ана|ата|әже|отбасы|туыс/,['әке','ана','ата','әже']],[/жұмыс|қызмет|еңбек|мамандық/,['қызмет','мұғалім','редактор','инженер','істе','басқар']],[/соғыс|ерлік|батыр/,['соғыс','шайқас','батыр','ерлі']],[/аудар/,['аудар']],[/газет|журнал/,['газет','журнал']]];
-function localAnswer(q){const sents=[];[].concat(A.bio).forEach(p=>(p.match(/[^.!?]+[.!?]*/g)||[]).forEach(s=>sents.push(s.trim())));A.items.forEach(i=>sents.push(i.d));(A.timeline||[]).forEach(t=>sents.push(t[0]+' жыл: '+t[1]+'.'));A.events.forEach(ev=>sents.push(ev.t));
+const TOPICS=[[/туд|туыл|туған|дүние|бесік|қай жер|қайда/,['туды','туған','дүниеге','туыл']],[/оқы|білім|мектеп|медресе|ұстаз|университет/,['оқы','мектеп','медресе','бітір','семинар','университет','институт']],[/шығарм|жаз|кітап|өлең|роман|поэма|әңгіме|жинақ/,['шығарм','жазды','роман','өлең','поэма','жинақ','кітап','әңгіме']],[/қайтыс|өлі|қаза|атыл|соңы/,['қайтыс','атылд','дүниеден']],[/әке|ана|ата|әже|отбасы|туыс/,['әке','ана','ата','әже']],[/жұмыс|қызмет|еңбек|мамандық/,['қызмет','мұғалім','редактор','инженер','істе','басқар']],[/соғыс|ерлік|батыр/,['соғыс','шайқас','батыр','ерлі']],[/аудар/,['аудар']],[/газет|журнал/,['газет','журнал']]];
+/* Автормен сұхбат: ЖИ қосылмағанда берілетін дайын, толық жауаптар */
+const FAQ={
+abai:{
+ why:'«Ескендір» поэмасын 1900 жылдың шамасында жаздым, балам. Тарихта «жер жүзін жаулап алам» деп жорыққа шыққан Македонияның патшасы Ескендірдің аңызын алдым. Мақсатым — бір патшаны мадақтау емес, адамның тойымсыз нәпсісін көрсету еді. Қанша байлық пен билік жиса да, көңілі толмаған адамның соңы бір уыс топырақ екенін ұқтырғым келді. Ақыл мен білімнің, ұстаз Аристотельдің даналығының байлық пен күштен биік тұратынын айтқым келді.',
+ idea:'Поэманың түйіні мынау: адамның көзі — тойымсыз. Ескендір алтынын қанша үйсе де, бір уыс топырақ оның көзін жапты. Байлыққа, атаққа құныққан адам бақытқа жетпейді, ал ақыл, қанағат, әділдік адамды биікке көтереді. Сен де, балам, қолыңдағыға шүкір етіп, ақылмен өмір сүр.',
+ advice:'Балам, бес нәрседен қашық бол: өсек, өтірік, мақтаншақтық, еріншектік және бекер мал шашпақтан. Бес нәрсеге асық бол: талап, еңбек, терең ой, қанағат және рақымға. Ғылымды мақтан үшін емес, ақиқат пен адамдық үшін оқы. Бұл — менің жастарға айтар өсиетім.',
+ child:'Балалық шағым Шыңғыстау баурайында, Жидебайда өтті. Әкем Құнанбай — ел басқарған аға сұлтан, анам Ұлжан — сабырлы, ақылды жан еді. Бойыма өнер мен сөзге құмарлықты әжем Зере сіңірді: ол маған ертегі, аңыз, жыр айтып беретін. Ауыл молдасынан хат таныдым, кейін әкем мені Семейге оқуға жіберді.',
+ edu:'Семейдегі Ахмет Риза медресесінде оқыдым. Онда араб, парсы тілдерін үйреніп, Фирдауси, Науаи, Физули сияқты шығыс ақындарын оқыдым. Медресемен қатар үш ай орыс мектебіне де бардым. Кейін Пушкин, Лермонтов, Крылов, Толстойды, Еуропа ойшылдарын өз бетіммен оқып, білімімді толықтырдым. Оқу ешқашан бітпейді, балам.',
+ works:'Мен 170-тен астам өлең, «Ескендір», «Масғұт», «Әзім әңгімесі» поэмаларын жаздым. Пушкиннің «Евгений Онегинінен» Татьянаның хатын, Лермонтов пен Крыловтың шығармаларын қазақшаға аудардым. Ой-толғамдарымды 45 «Қара сөзге» жинадым. Өлеңдеріме ән де шығардым: «Көзімнің қарасы», «Айттым сәлем, Қаламқас» әндерін ел әлі күнге айтады.',
+ goal:'Арманым — қазақ баласының оқыған, еңбекқор, адал, «толық адам» болғаны. Ел ішіндегі бос мақтан мен жалқаулықты, өсек пен алауыздықты сынадым. Халқымның білімге, өнерге, адамгершілікке бет бұрғанын қаладым.'},
+altynsarin:{
+ why:'«Әке мен бала» әңгімесін 1879 жылы шыққан «Қазақ хрестоматиясына» арнап жаздым. Ол — қазақ балалары өз ана тілінде оқитын алғашқы кітаптардың бірі. Балалар қысқа әңгіме арқылы еңбекті, ұқыптылықты бағалауды үйренсін дедім. Үлкен ақылды ауыр сөзбен емес, түсінікті мысалмен беру — менің ұстаздық әдісім еді.',
+ idea:'Әңгіменің түйіні: кішкентай нәрсені менсінбеген адам кейін үлкен еңбек жұмсайды. Бала жолдағы тағаны алуға бір еңкеюге ерінді, сосын шие үшін он шақты рет еңкейді. Сен де, балам, ұсақ істен қашпа, еріншек болма.',
+ advice:'Балалар, оқыңдар! «Кел, балалар, оқылық» деп сендерді білімге шақырдым. Оқу — қараңғыда жол көрсететін шам. Еңбектен қашпаңдар, үлкенді сыйлаңдар, кішкене нәрседен де сабақ алыңдар. Білімді адам ғана еліне пайдасын тигізеді.',
+ child:'Мен 1841 жылы қазіргі Қостанай өңірінде дүниеге келдім. Әкемнен ерте айырылып, атам Балқожа бидің қолында тәрбиелендім. Атам ел ішінде беделді, шешен адам еді. Оның жанында жүріп, халықтың тұрмысын, салт-дәстүрін, сөз өнерін ерте таныдым.',
+ edu:'1850–1857 жылдары Орынбордағы қазақ балаларына арналған мектепте оқыдым. Орыс тілін жақсы меңгеріп, көп кітап оқыдым. Кейін Орынбордағы шекаралық комиссияда тілмаш болып істедім, сонда шығыстанушы Ильминскиймен танысып, білімімді арттырдым.',
+ school:'Мектеп ашу маған өте маңызды болды, өйткені халықтың болашағы — білімде. 1864 жылы Торғайда алғашқы қазақ мектебін аштым. Кейін болыстарда мектептер, қолөнер училищесін, Ырғызда қыздар мектебін ашуға күш салдым. Қазақ қыздары да оқуы керек деп сендім. Мектепсіз ел — көзі жоқ адам секілді.',
+ works:'Менің ең маңызды еңбегім — «Қазақ хрестоматиясы». Оған «Әке мен бала», «Бай баласы мен жарлы баласы», «Өрмекші, құмырсқа, қарлығаш», «Таза бұлақ» сияқты әңгімелерім мен өлеңдерімді енгіздім. Сондай-ақ «Мұсылманшылықтың тұтқасы» кітабын жаздым, балаларға арнап өлеңдер шығардым.',
+ goal:'Арманым — әр ауылда мектеп болып, қазақ балаларының бәрі сауатты болғаны еді. Мен инспектор болып, мектептерді аралап, мұғалімдерге жол көрсеттім. Оқыған жастар елге қызмет етсе, менің еңбегім ақталды деп санаймын.'},
+baitursynuly:{
+ why:'«Аққу, шортан һәм шаян» — орыс ақыны Крыловтың мысалын қазақшаға аударып, өз сөзіммен жырлаған шығармам. Оны 1909 жылы шыққан «Қырық мысал» жинағыма енгіздім. Ол кезде халыққа ойымды тура айта алмайтынмын, сондықтан айуандар бейнесі арқылы елдің кемшілігін астарлап көрсеттім. Бірліксіз ел алға баспайтынын ұқтырғым келді.',
+ idea:'Мысалдың түйіні: әркім өз жағына тартса, арба орнынан қозғалмайды. Ел де солай — ауызбіршілік болмаса, іс оңбайды. Ортақ мақсатқа бірге ұмтылған халық қана алға жылжиды.',
+ advice:'Балам, ана тіліңді құрметте, оны таза сөйле. «Тіл — құрал» деп жазғаным бекер емес: ойыңды дұрыс жеткізу үшін тілді терең білу керек. Білім ал, кітап оқы, еліңе қызмет ет. Ұйықтап жатқан елді ояту — оқыған адамның парызы.',
+ child:'Мен 1872 жылы Торғай өңіріндегі Сарытүбек деген жерде туылдым. Он екі жасымда ауыр қайғыға кезіктім: әкем Байтұрсын ұлықпен қақтығысқаны үшін Сібірге айдалды. Бұл оқиға жүрегімде әділдікке деген сағыныш қалдырды.',
+ edu:'Ауыл молдасынан оқып, кейін Торғайдағы орыс-қазақ училищесін бітірдім. 1895 жылы Орынбордағы мұғалімдер мектебін тәмамдадым. Содан кейін ұзақ жыл ауыл мектептерінде бала оқыттым. Ұстаздық — менің шын жолым болды.',
+ works:'Мен «Қырық мысал» (1909) және «Маса» (1911) жинақтарын шығардым. «Тіл — құрал» оқулықтарын, «Әдебиет танытқыш» (1926) еңбегін жаздым. Араб әрпіне негізделген қазақ жазуын — «төте жазуды» жасадым. 1913–1918 жылдары «Қазақ» газетін шығардым.',
+ goal:'Арманым — қазақтың ұйқыдан оянып, білімді, сауатты ел болғаны. Сол үшін әліппе, оқулық жаздым, газет шығардым. «Маса» болып ызыңдап, елімді оятқым келді.'},
+aimauytov:{
+ why:'«Ақбілек» романын 1927 жылы жаздым. Азамат соғысы кезінде қазақ әйелінің басына түскен қасіретті, ескі салттың қатыгездігін көрсеткім келді. Ақбілек — қорлық көрсе де мойымаған, білім арқылы жаңа өмірге жеткен қыз. Ол арқылы қазақ әйелінің рухы мықты екенін айтқым келді.',
+ idea:'Романның түйіні: адамның бақыты — білімде және рухында. Ақбілек ауыр азап шегіп, елінен де сырт айналу көрсе де, оқу оқып, жаңа өмірге қадам басады. Қиындыққа мойымаған адам ғана өз тағдырын өзгерте алады.',
+ advice:'Балам, оқып, ізден, бірақ оқығаныңды өмірде қолдан. Мен психология, педагогика туралы да жаздым: адамды түсіну үшін оның жанын білу керек. Еңбекқор, шыншыл бол. Біреудің басына іс түссе, оны кінәлама, қол ұшын бер.',
+ child:'Мен 1889 жылы Баянауыл өңіріндегі Қызылтауда дүниеге келдім. Ауыл молдасынан хат таныдым. Бала кезден әнге, ертегіге, сөз өнеріне құмар болдым.',
+ edu:'Баянауылдағы орыс-қазақ мектебінде, кейін Семейдегі мұғалімдер семинариясында оқыдым. Семинарияда әдебиетке, театрға, ғылымға бет бұрдым. Кейін ауыл мектептерінде мұғалім болдым.',
+ works:'Мен «Ақбілек», «Қартқожа» романдарын, «Күнікейдің жазығы» повесін, «Рабиға», «Шернияз» пьесаларын жаздым. 1918 жылы Мұхтар Әуезовпен бірге «Абай» журналын шығардық. Психология, педагогика туралы оқулықтар жаздым, әлем әдебиетінен аудармалар жасадым.',
+ goal:'Арманым — қазақ әдебиеті мен ғылымын биікке көтеру еді. Халқым жаңа заманда білімді, мәдениетті ел болсын дедім. Театр, журнал, оқулық — бәрі сол арманға қызмет етті.'},
+momyshuly:{
+ why:'«Ұшқан ұя» кітабын балалық шағымды, мені тәрбиелеген әжем мен атамды, әкемді еске алып жаздым. Адам қай жерге ұшса да, оның тамыры — туған ұя, отбасы тәрбиесі. Жастар ата-бабасының салт-дәстүрін, шежіресін білсін, ар-ұятты бәрінен жоғары қойсын дедім.',
+ idea:'Кітаптың түйіні: адамның мінезі мен тұлғасы отбасында қалыптасады. Әжемнің ертегілері, атамның шежіресі, әкемнің еңбекқорлығы мені майдандағы командир етті. Туған ұяңды ұмытпа, балам.',
+ advice:'Балам, тәртіпті бол, өтірік айтпа, сөзіңде тұр. Ана тіліңді құрметте: тілін білмеген адам елінің тарихы мен рухынан да алыстайды. Қорқақтық — ең үлкен намыссыздық. Еліңді сүй, бірақ сөзбен емес, ісіңмен дәлелде.',
+ child:'Мен 1910 жылы Жамбыл өңіріндегі Көлбастау деген жерде туылдым. Үш жасымда анам Рәзиядан айырылдым. Мені әжем Қызтумас пен атам Имаш тәрбиеледі: әжем ертегі айтып, атам ата-баба шежіресін, батырлар туралы әңгімелер үйретті. Әкем Момыш еңбекқор, қолынан бәрі келетін шебер еді.',
+ edu:'Ауыл мектебін бітіріп, мұғалім болып та істедім. Кейін әскери білім алып, командир атандым. Соғыстан кейін Әскери академияда оқып, ұзақ жыл әскери ғылыммен айналыстым.',
+ works:'Соғыс туралы «Генерал Панфилов», «Москва үшін шайқас» еңбектерімді жаздым. «Ұшқан ұя», «Біздің семья», «Артымызда Москва» кітаптарын шығардым. Ұлы Отан соғысында Мәскеу түбіндегі шайқастарда Панфилов дивизиясының батальонын басқардым.',
+ goal:'Арманым — ұрпақтың батыл, адал, елін сүйетін азамат болып өскені. Мен соғыста әр сарбазымды аман сақтауды ойладым. Бейбіт күнде де сол рух сақталуы керек.'},
+esenberlin:{
+ why:'«Көшпенділер» трилогиясын қазақ халқының тарихын жастар жақсы білсін деп жаздым. Оның алғашқы кітабы «Алмас қылышта» Керей мен Жәнібектің Қазақ хандығын құрғанын суреттедім. Ел тарихын білмеген ұрпақ өз болашағын да бағдарлай алмайды деп сендім.',
+ idea:'«Алмас қылыштың» түйіні: ел бірлігі — ең үлкен күш. Керей мен Жәнібек халқын бастап, бөлек ел болып, Қазақ хандығын құрды. Алмас қылыш — азаттық пен бірліктің символы.',
+ advice:'Балам, тарихыңды біл, ата-бабаңның ерлігін мақтан ет. Бірақ тек өткенмен өмір сүрме, оны болашаққа сабақ ет. Еңбектен қорықпа: мен кенші, мұғалім, жазушы болдым, бәрін еңбекпен жеттім.',
+ child:'Мен 1915 жылы Атбасар өңірінде дүниеге келдім. Ерте жетім қалып, балалар үйінде өстім. Қиын бала кезім мені шыдамды, еңбекқор болуға үйретті.',
+ edu:'Алматыдағы тау-кен институтын 1940 жылы бітіріп, тау-кен инженері болдым. Кейін Ұлы Отан соғысына қатысып, жараланып оралдым. Әдебиетке кешірек келсем де, тарихты өз бетімше көп оқыдым.',
+ works:'Мен «Көшпенділер» трилогиясын («Алмас қылыш», «Жанталас», «Қаһар») жаздым. Одан бөлек «Алтын құмырсқа», «Ғашықтар», «Қатерлі өткел», «Айқас» сияқты 17-ге жуық роман жаздым. Шығармаларым көптеген тілдерге аударылды.',
+ goal:'Арманым — қазақ халқының тарихын көркем шығармамен бүкіл әлемге таныту еді. Халқым өзінің кім екенін, қайдан шыққанын біліп, мақтана алсын дедім.'},
+dulatuly:{
+ why:'«Бақытсыз Жамал» романын 1910 жылы жаздым. Бұл — қазақтың тұңғыш романы. Қызды қалың малға сатып, сүймеген адамына күштеп беретін ескі салттың қасіретін көрсеткім келді. Жамалдың тағдыры арқылы әйел теңдігі, білім, бас бостандығы туралы ойымды айттым.',
+ idea:'Романның түйіні: ескі салт пен қалың мал адам бақытын құртады. Жамал ақылды, сезімтал қыз еді, бірақ әкесінің шешімі оны қайғыға батырды. Адамның өз таңдауына құқы болуы керек.',
+ advice:'«Оян, қазақ!» — менің жастарға айтар басты сөзім. Ұйқыдан оян, білім ал, елдің қамын ойла. Бос мақтан мен алауыздықтан аулақ бол. Оқыған жас өзі үшін ғана емес, халқы үшін еңбек етуі керек.',
+ child:'Мен 1885 жылы Торғай өңірінде дүниеге келдім. Әкемнен ерте айырылдым. Ауыл молдасынан хат таныдым, бала кезден кітапқа құмар болдым.',
+ edu:'Торғайдағы орыс-қазақ училищесінде оқыдым. Оны бітірген соң ауылда мұғалім болып, бала оқыттым. Білімімді өз бетімше көп оқып толықтырдым.',
+ works:'1909 жылы «Оян, қазақ!» өлеңдер жинағын шығардым. 1910 жылы «Бақытсыз Жамал» романын жаздым. Ахмет Байтұрсынұлымен бірге «Қазақ» газетін шығардым, кейін «Есеп құралы» оқулығын жаздым.',
+ goal:'Арманым — қазақтың оянып, білімді, тәуелсіз ел болғаны еді. Ол үшін өлең жаздым, газет шығардым, мектепте сабақ бердім.'},
+murtaza:{
+ why:'«Қызыл жебе» романын қазақтың ұлы перзенті Тұрар Рысқұловтың өмірі туралы жаздым. Тұрар әділетсіздікке қарсы шығып, халқына қызмет етті, ашаршылық жылдары аштарға көмек ұйымдастырды. Мен оның өмірі арқылы жастарға елге адал қызмет етудің үлгісін көрсеткім келді.',
+ idea:'Романның түйіні: білім мен батылдық адамды халқына қызмет етуге жетелейді. Тұрар жастайынан қиындық көрсе де, мойымай, алға ұмтылды. «Қызыл жебе» — алға ұмтылған тұлғаның символы.',
+ advice:'Балам, адал бол, шындықты айт, нанның қадірін біл. Мен соғыс жылдарының аштығын көрдім, сондықтан әр тілім нанды бағала. Кітап оқы, ізденуден жалықпа, туған жеріңді сүй.',
+ child:'Мен 1932 жылы Жамбыл өңіріндегі Жуалы ауданында дүниеге келдім. Әкем 1937 жылы жазықсыз ұсталып, қуғын-сүргіннің құрбаны болды. Соғыс жылдары балалық шағым аштық пен жоқшылықта өтті, бірақ анам мені оқытып, тәрбиеледі.',
+ edu:'Мектепті бітірген соң Мәскеу мемлекеттік университетінің журналистика факультетінде оқыдым. Содан кейін газет-журналдарда қызмет етіп, редактор болдым.',
+ works:'«Қызыл жебе» романынан бөлек «Қара маржан», «Бесеудің хаты», «Ай мен Айша», «Интернат наны», «Табалдырық» сияқты шығармалар жаздым. Ұзақ жыл газет пен журналдарда редактор болдым. Маған «Халық жазушысы» атағы берілді.',
+ goal:'Арманым — ұрпақтың адал, ар-намысты, елін сүйетін азамат болғаны. Шығармаларымда әділдік пен шындықты бәрінен биік қойдым.'},
+makataev:{
+ why:'«Райымбек! Райымбек!» поэмасын туған жерімнің батыры Райымбек туралы жаздым. Жоңғар шапқыншылығы кезінде ол Хантәңірі баурайындағы елін қорғады. Батырдың ерлігі бүгінгі ұрпаққа үлгі болсын, туған жерге деген сүйіспеншілік ұмытылмасын дедім.',
+ idea:'Поэманың түйіні: туған жерді қорғау — ұлы парыз. Райымбек батыр жеке басын емес, елінің амандығын ойлады. Елін сүйген адам ғана халқының есінде мәңгі қалады.',
+ advice:'Балам, туған жеріңді, ана тіліңді, анаңды сүй. Өмірдің әр сәтін бағала, жақсылық жаса. Жүрегің таза болсын, өлеңді, өнерді жаныңа серік ет. Махаббатсыз өмір — гүлсіз дала.',
+ child:'Мен 1931 жылы Алматы өңіріндегі Қарасаз ауылында, Хантәңірі баурайында дүниеге келдім. Әкем соғыста қаза тапты. Бала кезімнен еңбекке араласып, ауыл тіршілігін көріп өстім. Туған жерімнің табиғаты мені ақын етті.',
+ edu:'Алматыда университетте оқыдым, кейін Мәскеудегі Әдебиет институтының жоғары курсында білімімді жетілдірдім. Ауылда мұғалім болдым, радиода, «Жұлдыз» журналында қызмет еттім.',
+ works:'Мен көптеген жыр жинақтарын шығардым. «Райымбек! Райымбек!», «Мағжан» поэмаларын жаздым. Данте «Құдіретті комедиясын», Шекспир сонеттерін, Уитмен өлеңдерін қазақшаға аудардым.',
+ goal:'Арманым — өлеңім арқылы адамдардың жүрегіне жылу, махаббат сыйлау еді. Туған жерімнің әр тасын, әр гүлін жырға қостым.'},
+toraigyrov:{
+ why:'«Қамар сұлу» романын 1914 жылы жаздым. Ақылды, сұлу, ақын қыз Қамардың қалың мал мен ескі салттың құрбаны болған тағдырын көрсеттім. Әйел теңдігі мен адамның өз бақытын таңдау құқығын қорғағым келді.',
+ idea:'Романның түйіні: ескі салт пен надандық адам бақытын қиратады. Қамар сүйгеніне қосыла алмай, қайғыдан көз жұмды. Білім мен ағартушылық қана халықты мұндай қасіреттен құтқарады.',
+ advice:'Балам, оқу — қараңғылықты жоятын жарық. Бос уақытты босқа өткізбе, кітап оқы, халқыңа пайдаң тисін. Надандыққа, жалқаулыққа қарсы тұр. Өмірің қысқа болса да, мағыналы болсын.',
+ child:'Мен 1893 жылы Баянауыл өңіріндегі Қызылтауда дүниеге келдім. Анамнан ерте айырылдым. Ауыл молдасынан хат таныдым, ерте жастан өлең жаза бастадым.',
+ edu:'Троицк медресесінде оқыдым, «Айқап» журналында қызмет еттім. Кейін Томскіде оқуымды жалғастырдым. Білімге деген құштарлық мені ұзақ жолға шығарды.',
+ works:'Мен «Қамар сұлу», «Кім жазықты?» романдарын, «Адасқан өмір», «Кедей», «Таныстыру» поэмаларын жаздым. «Айқап» журналында мақалаларым жарияланды.',
+ goal:'Арманым — қазақ халқының надандықтан арылып, білімді ел болғаны еді. Өмірім қысқа болды — 27 жыл ғана, бірақ сол жолға бар күшімді салдым.'}
+};
+const INTENTS=[
+ ['advice',/кеңес|ақыл|өсиет|тілег|жастарға|бізге не айт/],
+ ['school',/мектеп аш|мектеп.*маңыз|неге мектеп/],
+ ['why',/неге жаз|не үшін жаз|не себепті жаз|не себепт|қалай жаз|жазуға не|себебі/],
+ ['idea',/идея|негізгі ой|түйін|мағына|не айтқы|тағылым|мәні|не туралы/],
+ ['child',/балалы|бала кез|жас кез|бала шағ|балалық/],
+ ['edu',/оқы|білім|медресе|ұстаз|университет|институт|семинар|училище/],
+ ['works',/шығармалар|қандай шығарм|не жазды|кітаптар|қандай кітап|еңбектер/],
+ ['goal',/арман|мақсат|не қалад/]];
+
+const NATURE={"abai": "Иә, балам, табиғатты көп жырладым. Жыл мезгілдеріне арналған «Жазғытұры», «Жаз», «Күз», «Қыс» өлеңдерім бар. «Жазғытұрыда» көктемде жердің жасарып, ел қуанғанын суреттедім. «Жазда» жайлаудағы ауыл тіршілігін, «Күзде» суық түсіп, жұрттың жүдегенін көрсеттім. «Қыста» қысты ақ киімді, ызғарлы шал бейнесінде бердім. Табиғат пен адам өмірін қатар алып, ойға жетелегім келді.", "makataev": "Туған жерімнің табиғатын, көктемі мен қысын, тауы мен даласын жырларымда көп суреттедім, балам. Хантәңірі баурайы, Қарасаздың көгі мен жылдың әр мезгілі менің өлеңдеріме жан бітірді. Табиғатты адамның көңіл-күйімен, сезімімен қатар жырлауды жақсы көрдім.", "toraigyrov": "Өлеңдерімде табиғат көріністеріне де орын бердім, балам, бірақ мен үшін басты тақырып — адам тағдыры, халықтың надандықтан арылуы еді. Табиғатты көбіне адамның көңіл күйін, өмір туралы ойын жеткізу үшін суреттедім."};
+function faqAnswer(q){const f=FAQ[A.id];if(!f)return null;const ql=q.toLowerCase();
+ if(/жыл мезгіл|көктем|күз|қыс|табиғат|жазғытұр/.test(ql))return NATURE[A.id]||'Мен көбіне проза жаздым, балам, жыл мезгілдеріне арналған бөлек шығармаларым туралы нақты айта алмаймын. Табиғат көріністері шығармаларымда кейіпкердің көңіл күйін, оқиғаның жағдайын көрсету үшін ғана кездеседі. Менің «'+A.work+'» шығармам туралы сұрасаң, толық айтып берейін.';
+ for(const [k,re] of INTENTS){if(re.test(ql)){if(k==='school'&&!f.school)continue;return f[k]||null}}
+ return null}
+
+function localAnswer(q){const fa=faqAnswer(q);if(fa)return fa;const sents=[];[].concat(A.bio).forEach(p=>(p.match(/[^.!?]+[.!?]*/g)||[]).forEach(s=>sents.push(s.trim())));A.items.forEach(i=>sents.push(i.d));A.events.forEach(ev=>sents.push(ev.t));
  const qs=stems(q),ql=q.toLowerCase();let extra=[];TOPICS.forEach(([re,keys])=>{if(re.test(ql))extra=extra.concat(keys)});
- const sc=sents.map((s,i)=>{const sl=s.toLowerCase();let v=0;qs.forEach(w=>{if(sl.includes(w))v+=2});extra.forEach(k=>{if(sl.includes(k))v+=3});return{s,v,i}}).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||a.i-b.i);
+ const soft=/туд|туыл|туған|дүние|қайда|қайтыс|қаза|өлі/.test(ql);const sc=sents.map((s,i)=>{const sl=s.toLowerCase();let v=0,h=0;qs.forEach(w=>{if(sl.includes(w)){v+=2;h++}});extra.forEach(k=>{if(sl.includes(k))v+=3});return{s,v,i,h}}).filter(x=>x.v>0&&(x.h>0||soft)).sort((a,b)=>b.v-a.v||a.i-b.i);
  const seen=new Set(),top=[];for(const x of sc){if(seen.has(x.s))continue;seen.add(x.s);top.push(x);if(top.length>=3)break}
- if(!top.length)return 'Бұл сұраққа нақты жауап бере алмаймын, балам. Менің туған жерім, оқуым, шығармаларым, отбасым туралы сұрап көр. Қысқаша айтсам: '+[].concat(A.bio)[0];
- return 'Жақсы сұрақ, балам! '+top.sort((a,b)=>a.i-b.i).map(x=>x.s).join(' ')}
+ if(!top.length)return 'Бұл сұрағыңа дәл жауап бере алмаймын, балам. Менің балалық шағым, оқуым, шығармаларым, «'+A.work+'» шығармасын неге жазғаным немесе жастарға айтар кеңесім туралы сұрап көр.';
+ return top.sort((a,b)=>a.i-b.i).map(x=>x.s).join(' ')}
 let aiOff=false;
 const AI_PERM=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','session_expired','refused'];
 async function ask(){const q=$('#chatIn').value.trim();if(!q||asking)return;$('#chatIn').value='';addMsg('me',q);
@@ -1822,10 +1944,10 @@ $('#tCopy').onclick=async function(){try{await navigator.clipboard.writeText(tSu
 let ME=null,TOK='',siteHasApi=false,lRole='student';try{TOK=localStorage.getItem('adebi-token')||''}catch(e){}
 async function api(path,body){const r=await fetch('/api/'+path,{method:body?'POST':'GET',headers:Object.assign({'content-type':'application/json'},TOK?{authorization:'Bearer '+TOK}:{}),body:body?JSON.stringify(body):undefined});let d={};try{d=await r.json()}catch(e){}if(!r.ok){const e=new Error(d.error||'http_'+r.status);e.code=d.error||'http_'+r.status;e.status=r.status;throw e}return d}
 function showLogin(){$('#login').hidden=false;setTimeout(()=>$('#lLogin').focus(),50)}
-$$('.ltab').forEach(b=>b.onclick=()=>{lRole=b.dataset.r;$$('.ltab').forEach(x=>x.classList.toggle('on',x===b));$('#lNote').textContent=lRole==='student'?'Логин мен құпиясөзді мұғалімің береді.':'Мұғалімнің логині мен құпиясөзі сайт баптауларында көрсетілген.';$('#lErr').textContent=''});
+$$('.ltab').forEach(b=>b.onclick=()=>{lRole=b.dataset.r;$$('.ltab').forEach(x=>x.classList.toggle('on',x===b));const rg=lRole==='register';$('#lReg').hidden=!rg;$('#lName').required=rg;$('#lBtn').textContent=rg?'Тіркелу':'Кіру';$('#lPass').autocomplete=rg?'new-password':'current-password';$('#lLogin').placeholder=rg?'Латын әріптерімен, мысалы: aruzhan9a':'';$('#lPass').placeholder=rg?'Кемі 4 таңба':'';$('#lNote').textContent=rg?'Логин мен құпиясөзді өзің ойлап тап және есіңде сақта.':lRole==='student'?'Аккаунтың болмаса, «Тіркелу» батырмасын бас.':'Мұғалімнің логині мен құпиясөзі сайт баптауларында көрсетілген.';$('#lErr').textContent=''});
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();$('#lErr').textContent='';$('#lBtn').disabled=true;
- try{const d=await api('login',{role:lRole,login:$('#lLogin').value.trim(),password:$('#lPass').value});TOK=d.token;try{localStorage.setItem('adebi-token',TOK)}catch(e){}ME={role:d.role,login:d.login,name:d.name,cls:d.cls||''};$('#lPass').value='';onLogin()}
- catch(err){$('#lErr').textContent=err.code==='wrong'?'Логин не құпиясөз қате.':err.code==='no_teacher'?'Мұғалімнің құпиясөзі сайтқа әлі қосылмаған (TEACHER_PASSWORD).':'Кіру мүмкін болмады. Интернетті тексеріп, қайталап көр.'}
+ try{const d=lRole==='register'?await api('register',{name:$('#lName').value.trim(),cls:$('#lCls').value.trim(),login:$('#lLogin').value.trim(),password:$('#lPass').value}):await api('login',{role:lRole,login:$('#lLogin').value.trim(),password:$('#lPass').value});TOK=d.token;try{localStorage.setItem('adebi-token',TOK)}catch(e){}ME={role:d.role,login:d.login,name:d.name,cls:d.cls||''};$('#lPass').value='';onLogin()}
+ catch(err){const RE={name:'Аты-жөніңді толық жаз (аты мен тегі).',login_short:'Логин кемі 3 латын әрпі не саннан тұрсын.',pw_short:'Құпиясөз кемі 4 таңба болсын.',taken:'Бұл логин бос емес, басқасын ойлап тап.',reg_off:'Тіркелу жабық. Логинді мұғалімнен сұра.'};$('#lErr').textContent=RE[err.code]?RE[err.code]:err.code==='wrong'?'Логин не құпиясөз қате.':err.code==='no_teacher'?'Мұғалімнің құпиясөзі сайтқа әлі қосылмаған (TEACHER_PASSWORD).':'Кіру мүмкін болмады. Интернетті тексеріп, қайталап көр.'}
  $('#lBtn').disabled=false});
 $('#lGuest').onclick=()=>{$('#login').hidden=true;ME=null;aiBadge()};
 function onLogin(){$('#login').hidden=true;const p=$('#userPill');p.hidden=false;p.textContent=(ME.role==='teacher'?'Мұғалім':ME.name.split(' ')[0])+' · Шығу';
@@ -1834,11 +1956,21 @@ function onLogin(){$('#login').hidden=true;const p=$('#userPill');p.hidden=false
 $('#userPill').onclick=function(){if(this.dataset.c!=='1'){this.dataset.c='1';this.textContent='Шығуды растау?';setTimeout(()=>{if(ME){this.dataset.c='';this.textContent=(ME.role==='teacher'?'Мұғалім':ME.name.split(' ')[0])+' · Шығу'}},3000);return}
  this.dataset.c='';TOK='';ME=null;try{localStorage.removeItem('adebi-token')}catch(e){}this.hidden=true;$('#stName').readOnly=false;$('#teacher').hidden=true;showLogin();aiBadge()};
 let progT;function syncSite(){if(!ME||ME.role!=='student')return;clearTimeout(progT);progT=setTimeout(()=>{api('progress',{coins:S.coins,quiz:S.quiz,game:S.game,essays:S.essays.slice(-10)}).catch(()=>{})},1500)}
+let T_SUG=[],T_STU=[];
+function dlCSV(name,rows){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const t='\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const ddt=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('ru-RU')+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})};
+document.addEventListener('click',e=>{const today=new Date().toISOString().slice(0,10);
+ if(e.target.closest('#tSugX')){if(!T_SUG.length){e.target.textContent='Ұсыныс әлі жоқ';return}dlCSV('usynystar-'+today+'.csv',[['Күні','Оқушы','Сынып','Логин','Ұсыныс'],...T_SUG.map(x=>[ddt(x.at),x.name,x.cls||'',x.login||'',x.text])])}
+ if(e.target.closest('#tResX')){if(!T_STU.length){e.target.textContent='Оқушы әлі жоқ';return}dlCSV('natizheler-'+today+'.csv',[['Оқушы','Сынып','Логин','Тиын','Бекіту','Ойын','Соңғы эссе','Соңғы кіру'],...T_STU.map(st=>{const r=st.result||{};
+  const q=Object.entries(r.quiz||{}).map(([k,v])=>{const a=AUTHORS.find(x=>x.id===k);return (a?a.name:k)+' '+(v&&v.best!=null?v.best:0)+'/'+(a?a.quiz.length:'')}).join(', ');
+  const g=Object.entries(r.game||{}).filter(([k,v])=>v).map(([k,v])=>{const a=AUTHORS.find(x=>x.id===k);return (a?a.name:k)+' '+v+'/5'}).join(', ');
+  const es=Array.isArray(r.essays)&&r.essays.length?r.essays[r.essays.length-1].score+'/10':'';
+  return [st.name,st.cls||'',st.login,+r.coins||0,q,g,es,r.updated?ddt(r.updated):'']})])}});
 async function loadTeacherSite(){const dstr=t=>{const d=new Date(t);return isNaN(d)?'':d.getDate().toString().padStart(2,'0')+'.'+(d.getMonth()+1).toString().padStart(2,'0')+'.'+d.getFullYear()};
- try{const {suggestions}=await api('t/suggestions');$('#tSugN').textContent='('+suggestions.length+')';tSugText=suggestions.map(x=>`${dstr(x.at)} — ${x.name}${x.cls?' ('+x.cls+')':''}: ${x.text}`).join('\n');
+ try{const {suggestions}=await api('t/suggestions');T_SUG=suggestions;$('#tSugN').textContent='('+suggestions.length+')';tSugText=suggestions.map(x=>`${dstr(x.at)} — ${x.name}${x.cls?' ('+x.cls+')':''}: ${x.text}`).join('\n');
   $('#tSug').innerHTML=suggestions.length?suggestions.map(x=>`<div class="tsug">${esc(x.text)}<small>${esc(x.name)}${x.cls?' · '+esc(x.cls):''} · ${esc(dstr(x.at))} <button class="tact" data-sd="${esc(x.id)}">Өшіру</button></small></div>`).join(''):'<p class="muted">Әзірге ұсыныс жоқ.</p>'}
  catch(e){$('#tSug').innerHTML='<p class="muted">Ұсыныстарды жүктеу мүмкін болмады.</p>'}
- try{const {students}=await api('t/students');$('#tResN').textContent='('+students.length+')';
+ try{const {students}=await api('t/students');T_STU=students;$('#tResN').textContent='('+students.length+')';
   $('#tRes').innerHTML='<thead><tr><th>Оқушы</th><th>Сынып</th><th>Логин</th><th>Тиын</th><th>Бекіту</th><th>Ойын</th><th>Эссе</th><th>Соңғы кіру</th><th>Әрекет</th></tr></thead><tbody>'+(students.length?students.map(s=>{const r=s.result||{};
    const q=Object.entries(r.quiz||{}).map(([k,v])=>{const a=AUTHORS.find(x=>x.id===k);return (a?a.name.split(' ')[0]:k)+' '+(v&&v.best!=null?v.best:0)+'/'+(a?a.quiz.length:'')}).join(', ');
    const g=Object.entries(r.game||{}).filter(([k,v])=>v).map(([k,v])=>{const a=AUTHORS.find(x=>x.id===k);return (a?a.name.split(' ')[0]:k)+' '+v+'/5'}).join(', ');
